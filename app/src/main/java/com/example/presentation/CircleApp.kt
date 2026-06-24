@@ -195,6 +195,19 @@ fun CircleApp(container: AppContainer) {
                 )
             }
             composable(
+                route = "edit_video/{videoId}",
+                arguments = listOf(androidx.navigation.navArgument("videoId") { type = androidx.navigation.NavType.StringType })
+            ) { backStackEntry ->
+                val videoId = backStackEntry.arguments?.getString("videoId") ?: return@composable
+                com.example.presentation.ui.channel.EditVideoScreen(
+                    videoId = videoId,
+                    videoRepository = container.videoRepository,
+                    uploadRepository = container.uploadRepository,
+                    onBack = { navController.popBackStack() },
+                    onSuccess = { navController.popBackStack() }
+                )
+            }
+            composable(
                 route = "channel/{channelId}",
                 arguments = listOf(androidx.navigation.navArgument("channelId") { type = androidx.navigation.NavType.StringType }),
                 deepLinks = listOf(androidx.navigation.navDeepLink { uriPattern = "https://circle.com/channel/{channelId}" })
@@ -211,6 +224,9 @@ fun CircleApp(container: AppContainer) {
                         } else {
                             navController.navigate("video/${video.id}")
                         }
+                    },
+                    onEditVideoClick = { videoId ->
+                        navController.navigate("edit_video/$videoId")
                     }
                 )
             }

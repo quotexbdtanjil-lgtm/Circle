@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
+import io.github.jan.supabase.postgrest.postgrest
+import com.example.di.supabase
+
 class MockVideoRepositoryImpl(
     private val dao: VideoDao
 ) : VideoRepository {
@@ -54,6 +57,33 @@ class MockVideoRepositoryImpl(
             "Popular" -> dao.getVideosByChannelPopular(channelId, isShort)
             else -> dao.getVideosByChannelLatest(channelId, isShort) // "Latest" or default
         }.map { entities -> entities.map { it.toDomain() } }
+    }
+
+    override suspend fun updateVideoMetadata(
+        videoId: String,
+        title: String,
+        description: String,
+        thumbnailUrl: String
+    ): Result<Unit> {
+        return try {
+            dao.updateVideoMetadata(videoId, title, description, thumbnailUrl)
+            try {
+                supabase.postgrest["videos"].update(
+                    {
+                        set("title", title)
+                        set("description", description)
+                        set("thumbnail_url", thumbnailUrl)
+                    }
+                ) {
+                    filter { eq("id", videoId) }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
     override suspend fun uploadVideo(

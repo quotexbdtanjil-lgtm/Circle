@@ -48,9 +48,11 @@ fun ChannelProfileScreen(
     channelRepository: ChannelRepository,
     videoRepository: VideoRepository,
     onBack: () -> Unit,
-    onVideoClick: (Video) -> Unit
+    onVideoClick: (Video) -> Unit,
+    onEditVideoClick: (String) -> Unit = {}
 ) {
     var channel by remember { mutableStateOf<Channel?>(null) }
+    var currentChannel by remember { mutableStateOf<Channel?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var isDescriptionExpanded by remember { mutableStateOf(false) }
     
@@ -71,6 +73,7 @@ fun ChannelProfileScreen(
 
     LaunchedEffect(channelId) {
         channel = channelRepository.getChannel(channelId)
+        currentChannel = channelRepository.getUserChannel()
         isLoading = false
     }
 
@@ -284,10 +287,21 @@ fun ChannelProfileScreen(
                                         modifier = Modifier.fillMaxWidth().padding(16.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        ShortVideoCard(video = video, modifier = Modifier.size(112.dp, 176.dp), onClick = { onVideoClick(video) })
+                                        ShortVideoCard(
+                                            video = video,
+                                            modifier = Modifier.size(112.dp, 176.dp),
+                                            currentChannelId = currentChannel?.id,
+                                            onEditClick = { onEditVideoClick(it.id) },
+                                            onClick = { onVideoClick(video) }
+                                        )
                                     }
                                 } else {
-                                    LongVideoCard(video = video, onClick = { onVideoClick(video) })
+                                    LongVideoCard(
+                                        video = video,
+                                        currentChannelId = currentChannel?.id,
+                                        onEditClick = { onEditVideoClick(it.id) },
+                                        onClick = { onVideoClick(video) }
+                                    )
                                 }
                             }
                         }
@@ -306,7 +320,12 @@ fun ChannelProfileScreen(
                             item { Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Text("No videos yet.", color = Color.Gray) } }
                         } else {
                             items(regularVideos) { video ->
-                                LongVideoCard(video = video, onClick = { onVideoClick(video) })
+                                LongVideoCard(
+                                    video = video,
+                                    currentChannelId = currentChannel?.id,
+                                    onEditClick = { onEditVideoClick(it.id) },
+                                    onClick = { onVideoClick(video) }
+                                )
                             }
                         }
                     }
@@ -328,7 +347,13 @@ fun ChannelProfileScreen(
                                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                                     for (short in rowShorts) {
                                         Box(modifier = Modifier.weight(1f).padding(4.dp)) {
-                                            ShortVideoCard(video = short, modifier = Modifier.fillMaxWidth().aspectRatio(9f/16f), onClick = { onVideoClick(short) })
+                                            ShortVideoCard(
+                                                video = short,
+                                                modifier = Modifier.fillMaxWidth().aspectRatio(9f/16f),
+                                                currentChannelId = currentChannel?.id,
+                                                onEditClick = { onEditVideoClick(it.id) },
+                                                onClick = { onVideoClick(short) }
+                                            )
                                         }
                                     }
                                     for (i in 0 until (4 - rowShorts.size)) {

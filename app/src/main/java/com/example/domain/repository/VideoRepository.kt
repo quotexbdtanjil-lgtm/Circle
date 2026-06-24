@@ -13,6 +13,13 @@ interface VideoRepository {
     fun getChannelHomeFeed(channelId: String): Flow<List<Video>>
     fun getChannelVideos(channelId: String, isShort: Boolean, sortBy: String): Flow<List<Video>>
     
+    suspend fun updateVideoMetadata(
+        videoId: String,
+        title: String,
+        description: String,
+        thumbnailUrl: String
+    ): Result<Unit>
+    
     suspend fun uploadVideo(
         title: String, 
         description: String, 

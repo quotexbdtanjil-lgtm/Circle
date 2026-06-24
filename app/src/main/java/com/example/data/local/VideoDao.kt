@@ -26,6 +26,9 @@ interface VideoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertVideos(videos: List<VideoEntity>)
 
+    @Query("UPDATE videos SET title = :title, description = :description, thumbnailUrl = :thumbnailUrl WHERE id = :videoId")
+    suspend fun updateVideoMetadata(videoId: String, title: String, description: String, thumbnailUrl: String)
+
     @Query("DELETE FROM videos WHERE isShort = :isShort")
     suspend fun clearVideos(isShort: Boolean)
 }

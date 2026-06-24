@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -180,7 +181,14 @@ fun CategoryChip(label: String, selected: Boolean) {
 }
 
 @Composable
-fun ShortVideoCard(video: Video, modifier: Modifier = Modifier.size(112.dp, 176.dp), onClick: () -> Unit = {}) {
+fun ShortVideoCard(
+    video: Video,
+    modifier: Modifier = Modifier.size(112.dp, 176.dp),
+    currentChannelId: String? = null,
+    onEditClick: ((Video) -> Unit)? = null,
+    onClick: () -> Unit = {}
+) {
+    var showMenu by remember { mutableStateOf(false) }
     Card(
         modifier = modifier
             .clickable(onClick = onClick), // Approx w-28 h-44
@@ -223,12 +231,44 @@ fun ShortVideoCard(video: Video, modifier: Modifier = Modifier.size(112.dp, 176.
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
+            if (currentChannelId != null && video.creatorId == currentChannelId) {
+                Box(modifier = Modifier.align(Alignment.TopEnd)) {
+                    androidx.compose.material3.IconButton(
+                        onClick = { showMenu = true },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        androidx.compose.material3.Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = "More options",
+                            tint = Color.White
+                        )
+                    }
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false }
+                    ) {
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Edit Video") },
+                            onClick = {
+                                showMenu = false
+                                onEditClick?.invoke(video)
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-fun LongVideoCard(video: Video, onClick: () -> Unit = {}) {
+fun LongVideoCard(
+    video: Video,
+    currentChannelId: String? = null,
+    onEditClick: ((Video) -> Unit)? = null,
+    onClick: () -> Unit = {}
+) {
+    var showMenu by remember { mutableStateOf(false) }
     Column(modifier = Modifier
         .fillMaxWidth()
         .clickable(onClick = onClick)
@@ -266,7 +306,7 @@ fun LongVideoCard(video: Video, onClick: () -> Unit = {}) {
                     .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
             )
             Spacer(Modifier.width(12.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     video.title, 
                     style = MaterialTheme.typography.bodyMedium,
@@ -280,6 +320,30 @@ fun LongVideoCard(video: Video, onClick: () -> Unit = {}) {
                     style = MaterialTheme.typography.bodySmall, 
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            if (currentChannelId != null && video.creatorId == currentChannelId) {
+                Box {
+                    androidx.compose.material3.IconButton(
+                        onClick = { showMenu = true }
+                    ) {
+                        androidx.compose.material3.Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = "More options"
+                        )
+                    }
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false }
+                    ) {
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Edit Video") },
+                            onClick = {
+                                showMenu = false
+                                onEditClick?.invoke(video)
+                            }
+                        )
+                    }
+                }
             }
         }
     }
