@@ -37,20 +37,27 @@ import kotlinx.coroutines.launch
 fun ProfileScreen(
     authRepository: AuthRepository,
     userRepository: UserRepository,
+    channelRepository: com.example.domain.repository.ChannelRepository,
     onBack: () -> Unit,
     onLogout: () -> Unit,
     onSettingsClick: () -> Unit,
     onNavigateToHistory: () -> Unit,
     onNavigateToLiked: () -> Unit,
     onNavigateToSaved: () -> Unit,
+    onNavigateToChannel: (String) -> Unit,
+    onNavigateToCreateChannel: () -> Unit,
     onVideoClick: (Video) -> Unit
 ) {
     val currentUser by authRepository.getCurrentUser().collectAsState(initial = null)
     var watchHistory by remember { mutableStateOf<List<Video>>(emptyList()) }
+    var userChannel by remember { mutableStateOf<com.example.domain.model.Channel?>(null) }
+    var isActingAsChannel by remember { mutableStateOf(false) }
+    var showSwitchProfileDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         watchHistory = userRepository.getWatchHistory().take(10)
+        userChannel = channelRepository.getUserChannel()
     }
 
     val initials = currentUser?.let {
@@ -98,19 +105,50 @@ fun ProfileScreen(
                         modifier = Modifier
                             .size(80.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
+                            .background(if (isActingAsChannel) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary)
+                            .clickable { showSwitchProfileDialog = true },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(initials, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        if (isActingAsChannel && userChannel != null) {
+                            if (userChannel!!.profileImageUrl.isNotBlank()) {
+                                AsyncImage(
+                                    model = userChannel!!.profileImageUrl,
+                                    contentDescription = "Channel Profile",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Text(userChannel!!.name.take(1).uppercase(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            }
+                        } else {
+                            Text(initials, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(fullName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text("Create Channel", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { })
+                        if (isActingAsChannel && userChannel != null) {
+                            Text(userChannel!!.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(userChannel!!.handle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text("View Channel", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { 
+                                onNavigateToChannel(userChannel!!.id)
+                            })
+                        } else {
+                            Text(fullName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            if (userChannel != null) {
+                                Text("View Channel", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { 
+                                    onNavigateToChannel(userChannel!!.id)
+                                })
+                            } else {
+                                Text("Create Channel", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { 
+                                    onNavigateToCreateChannel()
+                                })
+                            }
+                        }
                     }
-                    IconButton(onClick = { /* Switch Account/Channel */ }) {
+                    IconButton(onClick = { showSwitchProfileDialog = true }) {
                         Icon(Icons.Default.SwapHoriz, contentDescription = "Switch Channel")
                     }
                 }
@@ -199,6 +237,78 @@ fun ProfileScreen(
                     }
                 }
             }
+        }
+        
+        if (showSwitchProfileDialog) {
+            AlertDialog(
+                onDismissRequest = { showSwitchProfileDialog = false },
+                title = { Text("Switch Profile") },
+                text = {
+                    Column {
+                        // Personal Account
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { 
+                                    isActingAsChannel = false
+                                    showSwitchProfileDialog = false 
+                                }
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                                Text(initials, color = Color.White)
+                            }
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text(fullName, fontWeight = if (!isActingAsChannel) FontWeight.Bold else FontWeight.Normal)
+                        }
+                        Divider()
+                        // Channel Profile
+                        if (userChannel != null) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { 
+                                        isActingAsChannel = true
+                                        showSwitchProfileDialog = false 
+                                    }
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary), contentAlignment = Alignment.Center) {
+                                    if (userChannel!!.profileImageUrl.isNotBlank()) {
+                                        AsyncImage(model = userChannel!!.profileImageUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                    } else {
+                                        Text(userChannel!!.name.take(1).uppercase(), color = Color.White)
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Text(userChannel!!.name, fontWeight = if (isActingAsChannel) FontWeight.Bold else FontWeight.Normal)
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { 
+                                        showSwitchProfileDialog = false
+                                        onNavigateToCreateChannel()
+                                    }
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = "Create")
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Text("Create Channel")
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showSwitchProfileDialog = false }) {
+                        Text("Close")
+                    }
+                }
+            )
         }
     }
 }

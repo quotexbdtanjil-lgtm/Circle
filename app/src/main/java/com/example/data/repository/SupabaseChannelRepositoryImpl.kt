@@ -22,7 +22,8 @@ data class ChannelDto(
     val category: String? = null,
     @SerialName("profile_image_url") val profileImageUrl: String? = null,
     @SerialName("banner_image_url") val bannerImageUrl: String? = null,
-    @SerialName("subscriber_count") val subscriberCount: Int = 0
+    @SerialName("subscriber_count") val subscriberCount: Int = 0,
+    @SerialName("created_at") val createdAt: String = ""
 ) {
     fun toDomain(): Channel {
         return Channel(
@@ -34,7 +35,8 @@ data class ChannelDto(
             category = category ?: "",
             profileImageUrl = profileImageUrl ?: "",
             bannerImageUrl = bannerImageUrl ?: "",
-            subscriberCount = subscriberCount
+            subscriberCount = subscriberCount,
+            createdAt = createdAt
         )
     }
 }

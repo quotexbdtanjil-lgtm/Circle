@@ -9,5 +9,6 @@ data class Channel(
     val category: String = "",
     val profileImageUrl: String = "",
     val bannerImageUrl: String = "",
-    val subscriberCount: Int = 0
+    val subscriberCount: Int = 0,
+    val createdAt: String = ""
 )

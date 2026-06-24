@@ -45,6 +45,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 
+import com.example.presentation.ui.channel.ChannelProfileScreen
+import androidx.navigation.navDeepLink
+
 @Composable
 fun CircleApp(container: AppContainer) {
     val scope = rememberCoroutineScope()
@@ -167,6 +170,7 @@ fun CircleApp(container: AppContainer) {
                 ProfileScreen(
                     authRepository = container.authRepository,
                     userRepository = container.userRepository,
+                    channelRepository = container.channelRepository,
                     onBack = { navController.popBackStack() },
                     onLogout = {
                         navController.navigate("login") {
@@ -179,6 +183,8 @@ fun CircleApp(container: AppContainer) {
                     onNavigateToHistory = { navController.navigate("history") },
                     onNavigateToLiked = { navController.navigate("liked") },
                     onNavigateToSaved = { navController.navigate("saved") },
+                    onNavigateToChannel = { channelId -> navController.navigate("channel/$channelId") },
+                    onNavigateToCreateChannel = { navController.navigate("create_channel") },
                     onVideoClick = { video ->
                         if (video.isShort) {
                             navController.navigate("shorts?videoId=${video.id}")
@@ -186,6 +192,18 @@ fun CircleApp(container: AppContainer) {
                             navController.navigate("video/${video.id}")
                         }
                     }
+                )
+            }
+            composable(
+                route = "channel/{channelId}",
+                arguments = listOf(androidx.navigation.navArgument("channelId") { type = androidx.navigation.NavType.StringType }),
+                deepLinks = listOf(androidx.navigation.navDeepLink { uriPattern = "https://circle.com/channel/{channelId}" })
+            ) { backStackEntry ->
+                val channelId = backStackEntry.arguments?.getString("channelId") ?: return@composable
+                ChannelProfileScreen(
+                    channelId = channelId,
+                    channelRepository = container.channelRepository,
+                    onBack = { navController.popBackStack() }
                 )
             }
             composable("history") {
