@@ -203,7 +203,15 @@ fun CircleApp(container: AppContainer) {
                 ChannelProfileScreen(
                     channelId = channelId,
                     channelRepository = container.channelRepository,
-                    onBack = { navController.popBackStack() }
+                    videoRepository = container.videoRepository,
+                    onBack = { navController.popBackStack() },
+                    onVideoClick = { video ->
+                        if (video.isShort) {
+                            navController.navigate("shorts?videoId=${video.id}")
+                        } else {
+                            navController.navigate("video/${video.id}")
+                        }
+                    }
                 )
             }
             composable("history") {

@@ -44,6 +44,18 @@ class MockVideoRepositoryImpl(
         }
     }
 
+    override fun getChannelHomeFeed(channelId: String): Flow<List<Video>> {
+        return dao.getVideosByChannelLatest(channelId).map { entities -> entities.map { it.toDomain() } }
+    }
+
+    override fun getChannelVideos(channelId: String, isShort: Boolean, sortBy: String): Flow<List<Video>> {
+        return when (sortBy) {
+            "Oldest" -> dao.getVideosByChannelOldest(channelId, isShort)
+            "Popular" -> dao.getVideosByChannelPopular(channelId, isShort)
+            else -> dao.getVideosByChannelLatest(channelId, isShort) // "Latest" or default
+        }.map { entities -> entities.map { it.toDomain() } }
+    }
+
     override suspend fun uploadVideo(
         title: String,
         description: String,

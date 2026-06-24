@@ -180,10 +180,9 @@ fun CategoryChip(label: String, selected: Boolean) {
 }
 
 @Composable
-fun ShortVideoCard(video: Video, onClick: () -> Unit = {}) {
+fun ShortVideoCard(video: Video, modifier: Modifier = Modifier.size(112.dp, 176.dp), onClick: () -> Unit = {}) {
     Card(
-        modifier = Modifier
-            .size(112.dp, 176.dp)
+        modifier = modifier
             .clickable(onClick = onClick), // Approx w-28 h-44
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)

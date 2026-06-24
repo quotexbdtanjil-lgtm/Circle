@@ -11,6 +11,18 @@ interface VideoDao {
     @Query("SELECT * FROM videos WHERE isShort = :isShort ORDER BY uploadDate DESC")
     fun getVideos(isShort: Boolean): Flow<List<VideoEntity>>
 
+    @Query("SELECT * FROM videos WHERE creatorId = :channelId ORDER BY uploadDate DESC")
+    fun getVideosByChannelLatest(channelId: String): Flow<List<VideoEntity>>
+
+    @Query("SELECT * FROM videos WHERE creatorId = :channelId AND isShort = :isShort ORDER BY uploadDate DESC")
+    fun getVideosByChannelLatest(channelId: String, isShort: Boolean): Flow<List<VideoEntity>>
+
+    @Query("SELECT * FROM videos WHERE creatorId = :channelId AND isShort = :isShort ORDER BY uploadDate ASC")
+    fun getVideosByChannelOldest(channelId: String, isShort: Boolean): Flow<List<VideoEntity>>
+
+    @Query("SELECT * FROM videos WHERE creatorId = :channelId AND isShort = :isShort ORDER BY views DESC")
+    fun getVideosByChannelPopular(channelId: String, isShort: Boolean): Flow<List<VideoEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertVideos(videos: List<VideoEntity>)
 

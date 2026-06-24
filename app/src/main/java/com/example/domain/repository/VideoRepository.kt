@@ -10,6 +10,9 @@ interface VideoRepository {
     fun getCategories(): Flow<List<Category>>
     suspend fun getComments(videoId: String): Flow<List<Comment>>
     
+    fun getChannelHomeFeed(channelId: String): Flow<List<Video>>
+    fun getChannelVideos(channelId: String, isShort: Boolean, sortBy: String): Flow<List<Video>>
+    
     suspend fun uploadVideo(
         title: String, 
         description: String, 
